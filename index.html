@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090817">
+  <meta name="description" content="Meet Retro Station, a customizable emulator station with a little old-school arcade spirit.">
+  <title>Retro Station — Press Start</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f3ff;
+      --muted: #aaa5c5;
+      --night: #090817;
+      --panel: #15132b;
+      --pink: #ff4fd8;
+      --cyan: #45f6ff;
+      --lime: #d7ff5f;
+      --line: rgba(179, 167, 255, 0.2);
+      --pixel: "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+
+    body {
+      min-width: 320px;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 32%, rgba(86, 35, 155, 0.23), transparent 48rem),
+        linear-gradient(rgba(69, 246, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(69, 246, 255, 0.035) 1px, transparent 1px),
+        var(--night);
+      background-size: auto, 40px 40px, 40px 40px, auto;
+      font-family: var(--pixel);
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 5px;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 3rem));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 8, 23, 0.86);
+    }
+
+    nav {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      box-shadow: 3px 3px 0 var(--pink);
+      font-size: 1.2rem;
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(0.85rem, 3vw, 2rem);
+      list-style: none;
+    }
+
+    nav li a {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: bold;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 160ms ease;
+    }
+
+    nav li a:hover {
+      color: var(--cyan);
+    }
+
+    .hero {
+      display: grid;
+      min-height: 650px;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 3rem;
+      padding-block: 5rem 6rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.4rem;
+      color: var(--lime);
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      content: "";
+    }
+
+    .hero h1 {
+      max-width: 650px;
+      font-size: clamp(2.7rem, 6vw, 5.2rem);
+      font-weight: 900;
+      letter-spacing: -0.085em;
+      line-height: 1.03;
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 rgba(255, 79, 216, 0.28);
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--cyan);
+      text-shadow: 0 0 26px rgba(69, 246, 255, 0.42);
+    }
+
+    .hero-copy {
+      max-width: 540px;
+      margin-top: 1.4rem;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 1.12rem;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.8rem 1.25rem;
+      border: 2px solid var(--cyan);
+      background: var(--cyan);
+      box-shadow: 4px 4px 0 var(--pink);
+      color: var(--night);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--pink);
+      background: #8cfcff;
+    }
+
+    .button-secondary {
+      border-color: var(--line);
+      background: rgba(21, 19, 43, 0.8);
+      box-shadow: none;
+      color: var(--ink);
+    }
+
+    .button-secondary:hover {
+      border-color: var(--pink);
+      background: rgba(255, 79, 216, 0.1);
+      box-shadow: none;
+      color: var(--ink);
+    }
+
+    .cabinet {
+      position: relative;
+      width: min(100%, 430px);
+      justify-self: center;
+      padding: 1.15rem;
+      border: 2px solid #8271c9;
+      background: linear-gradient(145deg, #34265e, #17132d 55%, #0c0a1d);
+      box-shadow: 12px 12px 0 rgba(255, 79, 216, 0.22), 0 0 55px rgba(105, 68, 255, 0.2);
+      clip-path: polygon(8% 0, 92% 0, 100% 9%, 100% 91%, 92% 100%, 8% 100%, 0 91%, 0 9%);
+    }
+
+    .cabinet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.15rem 0.4rem 1rem;
+      color: var(--muted);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .cabinet-lights {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .cabinet-lights i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 9px var(--pink);
+    }
+
+    .cabinet-lights i:nth-child(2) {
+      background: var(--cyan);
+      box-shadow: 0 0 9px var(--cyan);
+    }
+
+    .cabinet-lights i:nth-child(3) {
+      background: var(--lime);
+      box-shadow: 0 0 9px var(--lime);
+    }
+
+    .screen {
+      position: relative;
+      display: grid;
+      min-height: 330px;
+      overflow: hidden;
+      place-items: center;
+      border: 7px solid #0b0917;
+      background:
+        linear-gradient(transparent 50%, rgba(5, 5, 15, 0.18) 50%),
+        radial-gradient(ellipse at 50% 66%, #4a1f80, #171436 62%, #101022);
+      background-size: 100% 4px, auto;
+      box-shadow: inset 0 0 30px #080718, 0 0 18px rgba(69, 246, 255, 0.22);
+    }
+
+    .screen::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.07), transparent 70%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .screen-content {
+      z-index: 1;
+      text-align: center;
+    }
+
+    .screen-label {
+      color: var(--lime);
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-shadow: 0 0 10px var(--lime);
+    }
+
+    .screen-title {
+      margin: 0.6rem 0 1.1rem;
+      color: var(--pink);
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      text-shadow: 3px 3px 0 #7423a1, 0 0 20px rgba(255, 79, 216, 0.6);
+      text-transform: uppercase;
+    }
+
+    .pixel-alien {
+      width: min(55vw, 160px);
+      height: auto;
+      filter: drop-shadow(0 0 15px rgba(69, 246, 255, 0.7));
+      image-rendering: pixelated;
+    }
+
+    .screen-prompt {
+      margin-top: 1rem;
+      color: var(--cyan);
+      font-size: 0.65rem;
+      animation: blink 1.2s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+
+    .cabinet-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 1.35rem 0 0.4rem;
+    }
+
+    .joystick {
+      position: relative;
+      width: 12px;
+      height: 31px;
+      background: linear-gradient(90deg, #77718d, #e0d9fa, #77718d);
+    }
+
+    .joystick::before {
+      position: absolute;
+      top: -9px;
+      left: -6px;
+      width: 24px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 12px rgba(255, 79, 216, 0.7);
+      content: "";
+    }
+
+    .control-button {
+      width: 19px;
+      height: 19px;
+      border: 2px solid #ffb1ee;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 11px rgba(255, 79, 216, 0.7);
+    }
+
+    .control-button:nth-child(3) {
+      transform: translateY(-7px);
+      background: var(--cyan);
+      border-color: #b6fcff;
+      box-shadow: 0 0 11px rgba(69, 246, 255, 0.7);
+    }
+
+    section.content {
+      padding-block: 5.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      max-width: 650px;
+      margin-bottom: 2rem;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 0.7rem;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      letter-spacing: -0.06em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .section-heading h2 span {
+      color: var(--pink);
+    }
+
+    .section-heading p,
+    .card p,
+    .contact-copy {
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      line-height: 1.8;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2.2rem;
+    }
+
+    .card {
+      position: relative;
+      min-height: 215px;
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(28, 24, 55, 0.95), rgba(17, 15, 35, 0.95));
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 28px rgba(69, 246, 255, 0.1);
+    }
+
+    .card-number {
+      display: inline-block;
+      margin-bottom: 1.35rem;
+      color: var(--cyan);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+    }
+
+    .card:nth-child(2) .card-number {
+      color: var(--pink);
+    }
+
+    .card:nth-child(3) .card-number {
+      color: var(--lime);
+    }
+
+    .card h3 {
+      margin-bottom: 0.55rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .card p {
+      font-size: 0.96rem;
+    }
+
+    .contact-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: clamp(1.5rem, 5vw, 3rem);
+      border: 1px solid rgba(255, 79, 216, 0.42);
+      background:
+        radial-gradient(ellipse at 95% 0%, rgba(255, 79, 216, 0.13), transparent 45%),
+        var(--panel);
+      box-shadow: 8px 8px 0 rgba(69, 246, 255, 0.13);
+    }
+
+    .contact-panel h2 {
+      margin-bottom: 0.5rem;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+    }
+
+    .contact-copy {
+      max-width: 560px;
+    }
+
+    footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--line);
+      color: #77718f;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        min-height: auto;
+        grid-template-columns: 1fr;
+        gap: 3.5rem;
+        padding-block: 4.5rem;
+      }
+
+      .hero-copy {
+        font-size: 1rem;
+      }
+
+      .cabinet {
+        width: min(100%, 400px);
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .wrap {
+        width: min(100% - 2rem, 1120px);
+      }
+
+      nav {
+        min-height: 68px;
+        gap: 0.75rem;
+      }
+
+      .brand {
+        gap: 0.55rem;
+        font-size: 0.72rem;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      nav ul {
+        gap: 0.7rem;
+      }
+
+      nav li a {
+        font-size: 0.6rem;
+      }
+
+      .hero {
+        padding-block: 3.5rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 12vw, 3.6rem);
+      }
+
+      .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .screen {
+        min-height: 275px;
+      }
+
+      section.content {
+        padding-block: 3.7rem;
+      }
+
+      .contact-panel {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>Retro Station</span>
+      </a>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="home">
+      <div>
+        <p class="eyebrow">Your next high score starts here</p>
+        <h1>Ready Player <span>One?</span></h1>
+        <p class="hero-copy">Meet Retro Station: a customizable emulator station with a little old-school arcade spirit. Your next favorite corner of the internet is just one click away.</p>
+        <div class="hero-actions">
+          <a class="button" href="#about">Press Start <span aria-hidden="true">▶</span></a>
+          <a class="button button-secondary" href="#contact">Say Hello</a>
+          <a class="button button-secondary" href="https://github.com/LoganB09/Retro-Station" target="_blank" rel="noopener noreferrer">Download on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="cabinet" aria-label="Decorative retro arcade cabinet">
+        <div class="cabinet-top">
+          <span>Retro Station · Player 1</span>
+          <span class="cabinet-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="screen">
+          <div class="screen-content">
+            <p class="screen-label">Insert imagination</p>
+            <p class="screen-title">Pixel<br>Power!</p>
+            <svg class="pixel-alien" viewBox="0 0 120 90" role="img" aria-label="Pixel-art space invader">
+              <path fill="#45f6ff" d="M30 0h15v15H30zm45 0h15v15H75zM15 15h15v15H15zm30 0h30v15H45zm30 0h15v15H75zm15 0h15v15H90zM0 30h15v15H0zm15 0h90v15H15zm90 0h15v15h-15zM15 45h90v15H15zM30 60h15v15H30zm45 0h15v15H75zM15 75h15v15H15zm30 0h15v15H45zm30 0h15v15H75zm30 0h15v15h-15z"/>
+              <path fill="#15132b" d="M30 30h15v15H30zm45 0h15v15H75z"/>
+            </svg>
+            <p class="screen-prompt">▶ press start ◀</p>
+          </div>
+        </div>
+        <div class="cabinet-controls" aria-hidden="true">
+          <span class="joystick"></span>
+          <span class="control-button"></span>
+          <span class="control-button"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="content wrap" id="about">
+      <div class="section-heading">
+        <p class="eyebrow">A little about the project</p>
+        <h2>Built for the <span>love of play.</span></h2>
+        <p>I started Retro Station because making something new sounded like an adventure. Now I get to share that experience with you.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <span class="card-number">01 / EASY MODE</span>
+          <h3>Simple to use</h3>
+          <p>Easy to pick up, friendly to explore, and made to feel right at home.</p>
+        </article>
+        <article class="card">
+          <span class="card-number">02 / OLD SCHOOL</span>
+          <h3>Retro styled</h3>
+          <p>Made from scratch with Python and inspired by the golden age of arcades.</p>
+        </article>
+        <article class="card">
+          <span class="card-number">03 / YOUR GAME</span>
+          <h3>Make it yours</h3>
+          <p>A customizable experience that is easy to make your own.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content wrap" id="contact">
+      <div class="contact-panel">
+        <div>
+          <p class="eyebrow">Got a new quest?</p>
+          <h2>Let's talk games.</h2>
+          <p class="contact-copy">Have an idea or just want to say hi? Drop me a line. Player two is always welcome.</p>
+        </div>
+        <a class="button" href="mailto:hello@example.com">Email me <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Retro Station · Game on</footer>
+</body>
+</html>
